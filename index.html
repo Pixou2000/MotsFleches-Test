@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mots fléchés · Première grille</title>
+<style>
+:root{color-scheme:light;--text:#172c35;--muted:#61747c;--paper:#f6f7f4;--line:#687b83;--accent:#175f65;--select:#d5ecea;--active:#9ed8d2;--cell:60px;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--text)}
+main{max-width:900px;margin:auto;padding:20px 14px 40px}
+h1{font-size:clamp(25px,4vw,36px);margin:0;font-weight:700;letter-spacing:-.03em}
+.meta{color:var(--muted);font-size:14px;margin:5px 0 16px}
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+button{font:inherit;color:inherit;cursor:pointer;background:white;border:1px solid #b5c3c4;border-radius:8px;padding:8px 11px;font-size:13px;font-weight:600;touch-action:manipulation}
+button:hover{border-color:var(--accent)}button:focus-visible,input:focus-visible{outline:2px solid #126870;outline-offset:1px}
+.primary{background:var(--accent);border-color:var(--accent);color:white}
+#progress{margin-left:auto;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.activebar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:9px 10px;background:#eef5f3;border:1px solid #b7ceca;border-radius:9px;margin:0 0 12px;min-height:54px}
+.activebar .clue-text{flex:1;min-width:0;font-size:15px;line-height:1.28;font-weight:650}
+#selectedLen{display:block;color:var(--muted);font-size:12px;font-weight:400}
+#direction{font-size:12px;white-space:nowrap}#direction:disabled{opacity:.5;cursor:default}
+#status{min-height:20px;font-size:13px;font-weight:550;margin:0 0 8px;color:#36505b}
+#status.success{color:#176847}#status.error{color:#a12936}
+.board-wrap{overflow-x:auto;padding:2px 2px 8px;scrollbar-color:#b3c5c6 transparent}
+#board{display:grid;grid-template-columns:repeat(var(--cols),var(--cell));width:max-content;margin:auto;border-left:1px solid var(--line);border-top:1px solid var(--line);background:white;user-select:none}
+.cell{width:var(--cell);height:var(--cell);border-bottom:1px solid var(--line);border-right:1px solid var(--line);position:relative;overflow:hidden}
+.letter{background:white}
+.letter input{appearance:none;-webkit-appearance:none;border:0;border-radius:0;padding:7px 2px 0;background:transparent;color:var(--text);width:100%;height:100%;font-size:calc(var(--cell)*.49);font-weight:550;text-align:center;line-height:1;outline:none;caret-color:transparent;text-transform:uppercase;scroll-margin-top:78px}
+.letter.word{background:var(--select)}.letter.current{background:var(--active);box-shadow:inset 0 0 0 2px var(--accent)}
+.letter.wrong input{color:#b02032}.letter.correct input{color:#1c7860}
+.clue{background:#e2e8e8;display:flex;flex-direction:column}
+.clue button{border:0;border-radius:0;flex:1 1 0;min-height:0;padding:1px 3px;display:flex;align-items:center;justify-content:center;gap:2px;background:transparent;text-align:center;line-height:1.03;font-size:calc(var(--cell)*.175);font-weight:580;overflow-wrap:normal;hyphens:auto}
+.clue button+button{border-top:1px solid #aeb9bd}
+.clue button.active{background:#a9d8d1}.clue button:focus-visible{outline:2px solid #126870;outline-offset:-2px}
+.clue button span{min-width:0;overflow-wrap:anywhere}.clue.double button{font-size:calc(var(--cell)*.153);padding:1px 2px}
+.clue button .symbol{font-size:1.2em;line-height:1;font-weight:800;display:inline;color:#285d62}
+.marker{position:absolute;z-index:1;line-height:1;font-size:calc(var(--cell)*.25);font-weight:750;color:#354c53;pointer-events:none}
+.marker.H{left:1px;top:1px}.marker.V{right:1px;top:1px}
+.help{margin:12px 0;color:var(--muted);font-size:13px;line-height:1.45}
+.foot{font-size:12px;color:var(--muted);margin:20px 0 0}
+#solutionButton[aria-pressed=true]{background:#e7eee8}
+@media(min-width:850px){:root{--cell:62px}}
+@media(max-width:640px){:root{--cell:54px}main{padding:14px 8px 26px}.controls{gap:6px}button{padding:8px 9px}#progress{margin-left:0}.activebar{border-radius:7px}.board-wrap{margin:0 -8px;padding-left:8px;padding-right:8px}#board{margin:0}.clue button{font-size:calc(var(--cell)*.18)}}
+@page{size:A4 portrait;margin:8mm 8mm}
+@media print{
+ :root{--cell:12.4mm}html,body{background:white;margin:0;padding:0}
+ main{max-width:none;padding:0;margin:0}h1{font-size:15pt}.meta{font-size:9pt;margin:1mm 0 3mm}
+ .controls,.activebar,#status,.help,.foot{display:none!important}.board-wrap{padding:0;overflow:visible;margin:0}
+ #board{margin:0 auto;border-color:#444;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .cell{border-color:#444}.letter,.letter.current,.letter.word{background:white!important;box-shadow:none}
+ .letter input{visibility:hidden}.clue{background:#e3e3e3!important}
+ .clue button,.clue button.active{background:transparent!important;font-size:7.3pt;line-height:1.02;color:black;font-weight:520}
+ .clue.double button{font-size:6.3pt}.clue button .symbol{color:black;font-size:1.12em}.marker{color:black;font-size:9pt}
+}
+</style>
+</head>
+<body><main>
+<header><h1>Mots fléchés</h1><p class="meta" id="meta">13 × 21 · Niveau moyen (provisoire)</p></header>
+<div class="controls">
+<button class="primary" id="check">Vérifier</button>
+<button id="print">Imprimer vierge</button>
+<button id="reset">Recommencer</button>
+<button id="solutionButton" aria-pressed="false">Solution</button>
+<span id="progress" aria-live="polite"></span>
+</div>
+<div class="activebar"><div class="clue-text"><span id="selectedClue">Choisis une définition ou une case.</span><span id="selectedLen"></span></div><button id="direction" disabled>Changer de sens</button></div>
+<p id="status" role="status" aria-live="polite"> </p>
+<div class="board-wrap" id="scroll"><div id="board" aria-label="Grille de mots fléchés"></div></div>
+<p class="help">Clique sur une définition pour commencer un mot. Clique de nouveau sur une lettre croisée ou utilise « Changer de sens ». Les accents et espaces ne sont pas saisis. Sur petit écran, fais défiler la grille horizontalement.</p>
+<p class="foot">Prototype V0.5 · Première grille éditoriale · Difficulté à tester</p>
+</main>
+<script>
+"use strict";
+const puzzle={"id":"MF-094884B023","cols":13,"rows":21,"niveau":"moyen","theme":"général","grille":["#R#J#R#P#H#S#","TOPO#EXAMINER","#TRUCS#RAPIDE","LIEE#POUR#TUS","##VRAIE#ABRIS","ECU#TRIP#RASE","#O#QUEL#SATAN","TROUER#RECENT","#PRIT#MEME#T#","USINES#GELEES","##OIT#ARRET#I","CANNELLE#TEST","#M#E#ALTOS#EU","PIC#THESE#VUE","#CAVIAR#UTILE","MASERU#AFRO##","#LAXATIF#ELFE","JE#EN#DISSERT","####TIENT#TER","SUIS#LE#ANTRE","#ANIMES#TUEES"],"entrees":[{"id":1,"direction":"H","type_fleche":"bas_droite","case_indice":[1,1],"depart":[2,1],"cases":[[2,1],[2,2],[2,3],[2,4]],"longueur":4,"definition":"Petit exposé","mot":"TOPO"},{"id":2,"direction":"H","type_fleche":"droite","case_indice":[2,5],"depart":[2,6],"cases":[[2,6],[2,7],[2,8],[2,9],[2,10],[2,11],[2,12],[2,13]],"longueur":8,"definition":"Étudier de près","mot":"EXAMINER"},{"id":3,"direction":"H","type_fleche":"droite","case_indice":[3,1],"depart":[3,2],"cases":[[3,2],[3,3],[3,4],[3,5],[3,6]],"longueur":5,"definition":"Machins","mot":"TRUCS"},{"id":4,"direction":"H","type_fleche":"droite","case_indice":[3,7],"depart":[3,8],"cases":[[3,8],[3,9],[3,10],[3,11],[3,12],[3,13]],"longueur":6,"definition":"Prompt","mot":"RAPIDE"},{"id":5,"direction":"H","type_fleche":"bas_droite","case_indice":[3,1],"depart":[4,1],"cases":[[4,1],[4,2],[4,3],[4,4]],"longueur":4,"definition":"Attachée","mot":"LIEE"},{"id":6,"direction":"H","type_fleche":"droite","case_indice":[4,5],"depart":[4,6],"cases":[[4,6],[4,7],[4,8],[4,9]],"longueur":4,"definition":"En faveur de","mot":"POUR"},{"id":7,"direction":"H","type_fleche":"droite","case_indice":[4,10],"depart":[4,11],"cases":[[4,11],[4,12],[4,13]],"longueur":3,"definition":"Gardés secrets","mot":"TUS"},{"id":8,"direction":"H","type_fleche":"droite","case_indice":[5,2],"depart":[5,3],"cases":[[5,3],[5,4],[5,5],[5,6],[5,7]],"longueur":5,"definition":"Authentique","mot":"VRAIE"},{"id":9,"direction":"H","type_fleche":"droite","case_indice":[5,8],"depart":[5,9],"cases":[[5,9],[5,10],[5,11],[5,12],[5,13]],"longueur":5,"definition":"Refuges contre la pluie","mot":"ABRIS"},{"id":10,"direction":"H","type_fleche":"bas_droite","case_indice":[5,1],"depart":[6,1],"cases":[[6,1],[6,2],[6,3]],"longueur":3,"definition":"Ancienne monnaie","mot":"ECU"},{"id":11,"direction":"H","type_fleche":"droite","case_indice":[6,4],"depart":[6,5],"cases":[[6,5],[6,6],[6,7],[6,8]],"longueur":4,"definition":"Voyage (angl.)","mot":"TRIP"},{"id":12,"direction":"H","type_fleche":"droite","case_indice":[6,9],"depart":[6,10],"cases":[[6,10],[6,11],[6,12],[6,13]],"longueur":4,"definition":"Coupe de près","mot":"RASE"},{"id":13,"direction":"H","type_fleche":"droite","case_indice":[7,3],"depart":[7,4],"cases":[[7,4],[7,5],[7,6],[7,7]],"longueur":4,"definition":"Interrogatif","mot":"QUEL"},{"id":14,"direction":"H","type_fleche":"droite","case_indice":[7,8],"depart":[7,9],"cases":[[7,9],[7,10],[7,11],[7,12],[7,13]],"longueur":5,"definition":"Le Malin","mot":"SATAN"},{"id":15,"direction":"H","type_fleche":"bas_droite","case_indice":[7,1],"depart":[8,1],"cases":[[8,1],[8,2],[8,3],[8,4],[8,5],[8,6]],"longueur":6,"definition":"Percer","mot":"TROUER"},{"id":16,"direction":"H","type_fleche":"droite","case_indice":[8,7],"depart":[8,8],"cases":[[8,8],[8,9],[8,10],[8,11],[8,12],[8,13]],"longueur":6,"definition":"Pas ancien","mot":"RECENT"},{"id":17,"direction":"H","type_fleche":"droite","case_indice":[9,1],"depart":[9,2],"cases":[[9,2],[9,3],[9,4],[9,5]],"longueur":4,"definition":"S’empara","mot":"PRIT"},{"id":18,"direction":"H","type_fleche":"droite","case_indice":[9,6],"depart":[9,7],"cases":[[9,7],[9,8],[9,9],[9,10]],"longueur":4,"definition":"Identique","mot":"MEME"},{"id":19,"direction":"H","type_fleche":"bas_droite","case_indice":[9,1],"depart":[10,1],"cases":[[10,1],[10,2],[10,3],[10,4],[10,5],[10,6]],"longueur":6,"definition":"Manufactures","mot":"USINES"},{"id":20,"direction":"H","type_fleche":"droite","case_indice":[10,7],"depart":[10,8],"cases":[[10,8],[10,9],[10,10],[10,11],[10,12],[10,13]],"longueur":6,"definition":"Congelées","mot":"GELEES"},{"id":21,"direction":"H","type_fleche":"droite","case_indice":[11,2],"depart":[11,3],"cases":[[11,3],[11,4],[11,5]],"longueur":3,"definition":"Travail ONU (sigle)","mot":"OIT"},{"id":22,"direction":"H","type_fleche":"droite","case_indice":[11,6],"depart":[11,7],"cases":[[11,7],[11,8],[11,9],[11,10],[11,11]],"longueur":5,"definition":"Interruption","mot":"ARRET"},{"id":23,"direction":"H","type_fleche":"bas_droite","case_indice":[11,1],"depart":[12,1],"cases":[[12,1],[12,2],[12,3],[12,4],[12,5],[12,6],[12,7],[12,8]],"longueur":8,"definition":"Épice du pain d'épices","mot":"CANNELLE"},{"id":24,"direction":"H","type_fleche":"droite","case_indice":[12,9],"depart":[12,10],"cases":[[12,10],[12,11],[12,12],[12,13]],"longueur":4,"definition":"Épreuve","mot":"TEST"},{"id":25,"direction":"H","type_fleche":"droite","case_indice":[13,5],"depart":[13,6],"cases":[[13,6],[13,7],[13,8],[13,9],[13,10]],"longueur":5,"definition":"Voix graves (fém.)","mot":"ALTOS"},{"id":26,"direction":"H","type_fleche":"droite","case_indice":[13,11],"depart":[13,12],"cases":[[13,12],[13,13]],"longueur":2,"definition":"Possédé","mot":"EU"},{"id":27,"direction":"H","type_fleche":"bas_droite","case_indice":[13,1],"depart":[14,1],"cases":[[14,1],[14,2],[14,3]],"longueur":3,"definition":"Sommet pointu","mot":"PIC"},{"id":28,"direction":"H","type_fleche":"droite","case_indice":[14,4],"depart":[14,5],"cases":[[14,5],[14,6],[14,7],[14,8],[14,9]],"longueur":5,"definition":"Écrit doctoral","mot":"THESE"},{"id":29,"direction":"H","type_fleche":"droite","case_indice":[14,10],"depart":[14,11],"cases":[[14,11],[14,12],[14,13]],"longueur":3,"definition":"Sens des yeux","mot":"VUE"},{"id":30,"direction":"H","type_fleche":"droite","case_indice":[15,1],"depart":[15,2],"cases":[[15,2],[15,3],[15,4],[15,5],[15,6],[15,7]],"longueur":6,"definition":"Œufs d'esturgeon","mot":"CAVIAR"},{"id":31,"direction":"H","type_fleche":"droite","case_indice":[15,8],"depart":[15,9],"cases":[[15,9],[15,10],[15,11],[15,12],[15,13]],"longueur":5,"definition":"Qui rend service","mot":"UTILE"},{"id":32,"direction":"H","type_fleche":"bas_droite","case_indice":[15,1],"depart":[16,1],"cases":[[16,1],[16,2],[16,3],[16,4],[16,5],[16,6]],"longueur":6,"definition":"Cap. du Lesotho","mot":"MASERU"},{"id":33,"direction":"H","type_fleche":"droite","case_indice":[16,7],"depart":[16,8],"cases":[[16,8],[16,9],[16,10],[16,11]],"longueur":4,"definition":"Coiffure bouffante","mot":"AFRO"},{"id":34,"direction":"H","type_fleche":"droite","case_indice":[17,1],"depart":[17,2],"cases":[[17,2],[17,3],[17,4],[17,5],[17,6],[17,7],[17,8]],"longueur":7,"definition":"Active le transit","mot":"LAXATIF"},{"id":35,"direction":"H","type_fleche":"droite","case_indice":[17,9],"depart":[17,10],"cases":[[17,10],[17,11],[17,12],[17,13]],"longueur":4,"definition":"Esprit des bois","mot":"ELFE"},{"id":36,"direction":"H","type_fleche":"bas_droite","case_indice":[17,1],"depart":[18,1],"cases":[[18,1],[18,2]],"longueur":2,"definition":"Pronom sujet","mot":"JE"},{"id":37,"direction":"H","type_fleche":"droite","case_indice":[18,3],"depart":[18,4],"cases":[[18,4],[18,5]],"longueur":2,"definition":"Pronom adverbial","mot":"EN"},{"id":38,"direction":"H","type_fleche":"droite","case_indice":[18,6],"depart":[18,7],"cases":[[18,7],[18,8],[18,9],[18,10],[18,11],[18,12],[18,13]],"longueur":7,"definition":"Devoir philo (fam.)","mot":"DISSERT"},{"id":39,"direction":"H","type_fleche":"droite","case_indice":[19,4],"depart":[19,5],"cases":[[19,5],[19,6],[19,7],[19,8],[19,9]],"longueur":5,"definition":"Garde en main","mot":"TIENT"},{"id":40,"direction":"H","type_fleche":"droite","case_indice":[19,10],"depart":[19,11],"cases":[[19,11],[19,12],[19,13]],"longueur":3,"definition":"Après bis","mot":"TER"},{"id":41,"direction":"H","type_fleche":"bas_droite","case_indice":[19,1],"depart":[20,1],"cases":[[20,1],[20,2],[20,3],[20,4]],"longueur":4,"definition":"Viens derrière","mot":"SUIS"},{"id":42,"direction":"H","type_fleche":"droite","case_indice":[20,5],"depart":[20,6],"cases":[[20,6],[20,7]],"longueur":2,"definition":"Article masculin","mot":"LE"},{"id":43,"direction":"H","type_fleche":"droite","case_indice":[20,8],"depart":[20,9],"cases":[[20,9],[20,10],[20,11],[20,12],[20,13]],"longueur":5,"definition":"Repaire","mot":"ANTRE"},{"id":44,"direction":"H","type_fleche":"droite","case_indice":[21,1],"depart":[21,2],"cases":[[21,2],[21,3],[21,4],[21,5],[21,6],[21,7]],"longueur":6,"definition":"Pleins de vie","mot":"ANIMES"},{"id":45,"direction":"H","type_fleche":"droite","case_indice":[21,8],"depart":[21,9],"cases":[[21,9],[21,10],[21,11],[21,12],[21,13]],"longueur":5,"definition":"Privées de vie","mot":"TUEES"},{"id":46,"direction":"V","type_fleche":"droite_bas","case_indice":[1,1],"depart":[1,2],"cases":[[1,2],[2,2],[3,2],[4,2]],"longueur":4,"definition":"Viande au four","mot":"ROTI"},{"id":47,"direction":"V","type_fleche":"droite_bas","case_indice":[1,3],"depart":[1,4],"cases":[[1,4],[2,4],[3,4],[4,4],[5,4]],"longueur":5,"definition":"S'amuser","mot":"JOUER"},{"id":48,"direction":"V","type_fleche":"droite_bas","case_indice":[1,5],"depart":[1,6],"cases":[[1,6],[2,6],[3,6],[4,6],[5,6],[6,6],[7,6],[8,6]],"longueur":8,"definition":"Prendre de l'air","mot":"RESPIRER"},{"id":49,"direction":"V","type_fleche":"droite_bas","case_indice":[1,7],"depart":[1,8],"cases":[[1,8],[2,8],[3,8],[4,8]],"longueur":4,"definition":"Sorti en librairie","mot":"PARU"},{"id":50,"direction":"V","type_fleche":"droite_bas","case_indice":[1,9],"depart":[1,10],"cases":[[1,10],[2,10],[3,10]],"longueur":3,"definition":"Avant « hourra »","mot":"HIP"},{"id":51,"direction":"V","type_fleche":"droite_bas","case_indice":[1,11],"depart":[1,12],"cases":[[1,12],[2,12],[3,12],[4,12],[5,12],[6,12],[7,12],[8,12],[9,12],[10,12]],"longueur":10,"definition":"Charmante","mot":"SEDUISANTE"},{"id":52,"direction":"V","type_fleche":"bas","case_indice":[1,3],"depart":[2,3],"cases":[[2,3],[3,3],[4,3],[5,3],[6,3]],"longueur":5,"definition":"Programmé","mot":"PREVU"},{"id":53,"direction":"V","type_fleche":"bas","case_indice":[1,9],"depart":[2,9],"cases":[[2,9],[3,9],[4,9],[5,9]],"longueur":4,"definition":"Rongeur argentin","mot":"MARA"},{"id":54,"direction":"V","type_fleche":"bas","case_indice":[1,11],"depart":[2,11],"cases":[[2,11],[3,11],[4,11],[5,11],[6,11],[7,11],[8,11]],"longueur":7,"definition":"Sel nitrique","mot":"NITRATE"},{"id":55,"direction":"V","type_fleche":"bas","case_indice":[1,13],"depart":[2,13],"cases":[[2,13],[3,13],[4,13],[5,13],[6,13],[7,13],[8,13]],"longueur":7,"definition":"Éprouve","mot":"RESSENT"},{"id":56,"direction":"V","type_fleche":"bas","case_indice":[3,7],"depart":[4,7],"cases":[[4,7],[5,7],[6,7],[7,7]],"longueur":4,"definition":"Pour voir","mot":"OEIL"},{"id":57,"direction":"V","type_fleche":"bas","case_indice":[4,5],"depart":[5,5],"cases":[[5,5],[6,5],[7,5],[8,5],[9,5],[10,5],[11,5],[12,5]],"longueur":8,"definition":"Très fort","mot":"ATUETETE"},{"id":58,"direction":"V","type_fleche":"bas","case_indice":[4,10],"depart":[5,10],"cases":[[5,10],[6,10],[7,10],[8,10],[9,10],[10,10],[11,10],[12,10],[13,10]],"longueur":9,"definition":"Bijoux de poignet","mot":"BRACELETS"},{"id":59,"direction":"V","type_fleche":"bas","case_indice":[5,2],"depart":[6,2],"cases":[[6,2],[7,2],[8,2],[9,2],[10,2]],"longueur":5,"definition":"Organisme","mot":"CORPS"},{"id":60,"direction":"V","type_fleche":"bas","case_indice":[6,4],"depart":[7,4],"cases":[[7,4],[8,4],[9,4],[10,4],[11,4],[12,4],[13,4]],"longueur":7,"definition":"Tirée du quinquina","mot":"QUININE"},{"id":61,"direction":"V","type_fleche":"bas","case_indice":[6,9],"depart":[7,9],"cases":[[7,9],[8,9],[9,9],[10,9],[11,9]],"longueur":5,"definition":"Mettre en terre","mot":"SEMER"},{"id":62,"direction":"V","type_fleche":"bas","case_indice":[7,3],"depart":[8,3],"cases":[[8,3],[9,3],[10,3],[11,3],[12,3]],"longueur":5,"definition":"Chasseur étoilé","mot":"ORION"},{"id":63,"direction":"V","type_fleche":"bas","case_indice":[7,8],"depart":[8,8],"cases":[[8,8],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8]],"longueur":7,"definition":"Soupirs du passé","mot":"REGRETS"},{"id":64,"direction":"V","type_fleche":"bas","case_indice":[9,11],"depart":[10,11],"cases":[[10,11],[11,11],[12,11]],"longueur":3,"definition":"Saison chaude","mot":"ETE"},{"id":65,"direction":"V","type_fleche":"bas","case_indice":[9,13],"depart":[10,13],"cases":[[10,13],[11,13],[12,13],[13,13],[14,13],[15,13]],"longueur":6,"definition":"Localisée","mot":"SITUEE"},{"id":66,"direction":"V","type_fleche":"bas","case_indice":[10,7],"depart":[11,7],"cases":[[11,7],[12,7],[13,7],[14,7],[15,7]],"longueur":5,"definition":"Se déplacer","mot":"ALLER"},{"id":67,"direction":"V","type_fleche":"bas","case_indice":[11,2],"depart":[12,2],"cases":[[12,2],[13,2],[14,2],[15,2],[16,2],[17,2],[18,2]],"longueur":7,"definition":"Association","mot":"AMICALE"},{"id":68,"direction":"V","type_fleche":"bas","case_indice":[11,6],"depart":[12,6],"cases":[[12,6],[13,6],[14,6],[15,6],[16,6],[17,6]],"longueur":6,"definition":"Tout en haut","mot":"LAHAUT"},{"id":69,"direction":"V","type_fleche":"bas","case_indice":[11,12],"depart":[12,12],"cases":[[12,12],[13,12],[14,12],[15,12]],"longueur":4,"definition":"Sans compagnie","mot":"SEUL"},{"id":70,"direction":"V","type_fleche":"bas","case_indice":[12,9],"depart":[13,9],"cases":[[13,9],[14,9],[15,9],[16,9]],"longueur":4,"definition":"Ponte de poule","mot":"OEUF"},{"id":71,"direction":"V","type_fleche":"bas","case_indice":[13,3],"depart":[14,3],"cases":[[14,3],[15,3],[16,3],[17,3]],"longueur":4,"definition":"Logea","mot":"CASA"},{"id":72,"direction":"V","type_fleche":"bas","case_indice":[13,5],"depart":[14,5],"cases":[[14,5],[15,5],[16,5],[17,5],[18,5],[19,5]],"longueur":6,"definition":"Pièce de traction","mot":"TIRANT"},{"id":73,"direction":"V","type_fleche":"bas","case_indice":[13,11],"depart":[14,11],"cases":[[14,11],[15,11],[16,11],[17,11],[18,11],[19,11],[20,11],[21,11]],"longueur":8,"definition":"Fleur mauve","mot":"VIOLETTE"},{"id":74,"direction":"V","type_fleche":"bas","case_indice":[14,4],"depart":[15,4],"cases":[[15,4],[16,4],[17,4],[18,4]],"longueur":4,"definition":"Froissé","mot":"VEXE"},{"id":75,"direction":"V","type_fleche":"bas","case_indice":[14,10],"depart":[15,10],"cases":[[15,10],[16,10],[17,10],[18,10]],"longueur":4,"definition":"Fortement","mot":"TRES"},{"id":76,"direction":"V","type_fleche":"bas","case_indice":[15,8],"depart":[16,8],"cases":[[16,8],[17,8],[18,8],[19,8]],"longueur":4,"definition":"Pour (+ de)","mot":"AFIN"},{"id":77,"direction":"V","type_fleche":"bas","case_indice":[16,7],"depart":[17,7],"cases":[[17,7],[18,7],[19,7],[20,7],[21,7]],"longueur":5,"definition":"Pensées","mot":"IDEES"},{"id":78,"direction":"V","type_fleche":"bas","case_indice":[16,12],"depart":[17,12],"cases":[[17,12],[18,12],[19,12],[20,12],[21,12]],"longueur":5,"definition":"Autre fils des parents","mot":"FRERE"},{"id":79,"direction":"V","type_fleche":"bas","case_indice":[16,13],"depart":[17,13],"cases":[[17,13],[18,13],[19,13],[20,13],[21,13]],"longueur":5,"definition":"Créatures","mot":"ETRES"},{"id":80,"direction":"V","type_fleche":"bas","case_indice":[17,9],"depart":[18,9],"cases":[[18,9],[19,9],[20,9],[21,9]],"longueur":4,"definition":"Chiffre (fam.)","mot":"STAT"},{"id":81,"direction":"V","type_fleche":"bas","case_indice":[18,6],"depart":[19,6],"cases":[[19,6],[20,6],[21,6]],"longueur":3,"definition":"Terre en mer","mot":"ILE"},{"id":82,"direction":"V","type_fleche":"bas","case_indice":[19,2],"depart":[20,2],"cases":[[20,2],[21,2]],"longueur":2,"definition":"Unité Terre-Soleil (symb.)","mot":"UA"},{"id":83,"direction":"V","type_fleche":"bas","case_indice":[19,3],"depart":[20,3],"cases":[[20,3],[21,3]],"longueur":2,"definition":"À la mode (angl.)","mot":"IN"},{"id":84,"direction":"V","type_fleche":"bas","case_indice":[19,4],"depart":[20,4],"cases":[[20,4],[21,4]],"longueur":2,"definition":"Note après la","mot":"SI"},{"id":85,"direction":"V","type_fleche":"bas","case_indice":[19,10],"depart":[20,10],"cases":[[20,10],[21,10]],"longueur":2,"definition":"Sans vêtements","mot":"NU"}]};
+if(!puzzle){document.querySelector("#status").textContent="Gabarit sans grille.";throw new Error("Gabarit");}
+const $=s=>document.querySelector(s),board=$("#board"),key=(y,x)=>y+","+x;
+const arrows={droite:"→",bas:"↓",droite_bas:"↴",bas_droite:"↳"};
+const dirNames={H:"horizontal",V:"vertical"};
+const entries=new Map(puzzle.entrees.map(e=>[e.id,e])),at=new Map(),clues=new Map(),starts=new Map(),letters=new Map();
+for(const e of puzzle.entrees){
+ const clue=key(...e.case_indice),start=key(...e.depart);
+ if(!clues.has(clue))clues.set(clue,[]);clues.get(clue).push(e);
+ if(!starts.has(start))starts.set(start,[]);starts.get(start).push(e);
+ for(const c of e.cases){const k=key(...c);if(!at.has(k))at.set(k,[]);at.get(k).push(e);}
+}
+const saveKey="mots-fleches-v05:"+puzzle.id;
+let values={},current=null,active=null,reveal=false,checked=false,pointerCurrent=false,storageOK=true;
+const normalize=s=>s.toUpperCase().replace(/Œ/g,"OE").replace(/Æ/g,"AE").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Z]/g,"");
+try{const data=JSON.parse(localStorage.getItem(saveKey)||"{}");for(const [k,v] of Object.entries(data))if(at.has(k)&&typeof v==="string"&&/^[A-Z]$/.test(v))values[k]=v;}catch(e){storageOK=false;}
+const goal=at.size;
+function save(){try{localStorage.setItem(saveKey,JSON.stringify(values));}catch(e){storageOK=false;}}
+function announce(msg="",kind=""){const el=$("#status");el.textContent=msg||" ";el.className=kind;}
+function paint(){
+ for(const [k,o] of letters){
+  const [y,x]=k.split(",").map(Number),answer=puzzle.grille[y-1][x-1];
+  o.input.value=reveal?answer:(values[k]||"");o.input.readOnly=reveal;
+  o.cell.classList.toggle("word",!!active&&at.get(k).some(e=>e.id===active.id));
+  o.cell.classList.toggle("current",current===k);
+  o.cell.classList.toggle("wrong",!reveal&&checked&&!!values[k]&&values[k]!==answer);
+  o.cell.classList.toggle("correct",!reveal&&checked&&!!values[k]&&values[k]===answer);
+ }
+ for(const b of board.querySelectorAll(".clue button"))b.classList.toggle("active",!!active&&Number(b.dataset.entry)===active.id);
+ $("#selectedClue").textContent=active?arrows[active.type_fleche]+" "+active.definition:"Choisis une définition ou une case.";
+ $("#selectedLen").textContent=active?dirNames[active.direction]+" · "+active.longueur+" lettres":"";
+ $("#direction").disabled=!current||at.get(current).length<2||reveal;
+ $("#progress").textContent=Object.keys(values).length+" / "+goal+" lettres";
+ $("#solutionButton").textContent=reveal?"Reprendre":"Solution";
+ $("#solutionButton").setAttribute("aria-pressed",String(reveal));
+ $("#check").disabled=reveal;
+}
+function choose(k,e=null,focus=false){
+ if(!letters.has(k)||reveal)return;
+ current=k;
+ const options=at.get(k);
+ active=e&&options.some(a=>a.id===e.id)?e:(active&&options.some(a=>a.id===active.id)?active:options[0]);
+ paint();
+ if(focus){const el=letters.get(k).input;el.focus({preventScroll:true});el.select();el.scrollIntoView({block:"nearest",inline:"nearest"});}
+}
+function rotate(){if(!current||reveal)return;const options=at.get(current);if(options.length>1){let i=options.findIndex(e=>active&&e.id===active.id);choose(current,options[(i+1)%options.length],true);}}
+function move(step){
+ if(!active||!current)return;const keys=active.cases.map(c=>key(...c)),i=keys.indexOf(current),dest=keys[i+step];if(dest)choose(dest,active,true);
+}
+function enter(s){
+ if(!current||reveal||!active)return;
+ const text=normalize(s);if(!text)return;
+ const keys=active.cases.map(c=>key(...c));let pos=keys.indexOf(current);
+ for(const c of text){if(pos>=keys.length)break;values[keys[pos++]]=c;}
+ checked=false;save();announce("");choose(keys[Math.min(pos,keys.length-1)],active,true);
+ if(Object.keys(values).length===goal)announce("Toutes les cases sont remplies. Vérifie ta grille.");
+}
+function erase(){
+ if(!current||reveal)return;
+ checked=false;announce("");
+ if(values[current]){delete values[current];save();paint();}
+ else{move(-1);delete values[current];save();paint();}
+}
+function keyHandler(ev,k){
+ if(reveal)return;
+ if(ev.ctrlKey||ev.metaKey||ev.altKey)return;
+ const delta={ArrowLeft:[0,-1,"H"],ArrowRight:[0,1,"H"],ArrowUp:[-1,0,"V"],ArrowDown:[1,0,"V"]}[ev.key];
+ if(delta){ev.preventDefault();const [y,x]=k.split(",").map(Number),dest=key(y+delta[0],x+delta[1]);const opts=at.get(dest);if(opts)choose(dest,opts.find(e=>e.direction===delta[2]),true);return;}
+ if(ev.key==="Backspace"||ev.key==="Delete"){ev.preventDefault();erase();return;}
+ if(ev.key===" "||ev.key==="Enter"){ev.preventDefault();rotate();return;}
+ if(ev.key.length===1&&normalize(ev.key)){ev.preventDefault();enter(ev.key);}
+}
+board.style.setProperty("--cols",puzzle.cols);
+for(let y=1;y<=puzzle.rows;y++)for(let x=1;x<=puzzle.cols;x++){
+ const k=key(y,x),cell=document.createElement("div");cell.className="cell";
+ if(puzzle.grille[y-1][x-1]==="#"){
+  cell.classList.add("clue");if(clues.get(k).length===2)cell.classList.add("double");
+  for(const e of clues.get(k)){
+   const b=document.createElement("button"),t=document.createElement("span"),a=document.createElement("span");b.type="button";b.dataset.entry=e.id;t.textContent=e.definition;a.className="symbol";a.textContent=arrows[e.type_fleche];
+   t.append(document.createTextNode(" "),a);b.append(t);b.setAttribute("aria-label",e.definition+", "+dirNames[e.direction]+", "+e.longueur+" lettres");
+   b.addEventListener("click",()=>choose(key(...e.depart),e,true));cell.appendChild(b);
+  }
+ }else{
+  cell.classList.add("letter");
+  for(const e of starts.get(k)||[]){const marker=document.createElement("span");marker.className="marker "+e.direction;marker.textContent=arrows[e.type_fleche];marker.setAttribute("aria-hidden","true");cell.appendChild(marker);}
+  const input=document.createElement("input");input.type="text";input.autocomplete="off";input.autocapitalize="characters";input.spellcheck=false;input.inputMode="text";input.setAttribute("aria-label","Ligne "+y+", colonne "+x);
+  cell.appendChild(input);letters.set(k,{cell,input});
+  input.addEventListener("pointerdown",()=>{pointerCurrent=current===k&&document.activeElement===input;});
+  input.addEventListener("focus",()=>{choose(k);input.select();});
+  input.addEventListener("click",()=>{if(pointerCurrent)rotate();else choose(k);input.select();pointerCurrent=false;});
+  input.addEventListener("keydown",ev=>keyHandler(ev,k));
+  let compositionJustEnded=false;
+  input.addEventListener("input",ev=>{if(ev.isComposing)return;if(compositionJustEnded&&ev.inputType==="insertCompositionText"){compositionJustEnded=false;return;}compositionJustEnded=false;if(current!==k)choose(k);const v=ev.data||input.value;if(v)enter(v);else{delete values[k];checked=false;save();paint();}});
+  input.addEventListener("compositionend",ev=>{if(ev.data){compositionJustEnded=true;enter(ev.data);}});
+  input.addEventListener("paste",ev=>{ev.preventDefault();choose(k);enter(ev.clipboardData.getData("text"));});
+ }
+ board.appendChild(cell);
+}
+$("#meta").textContent=puzzle.cols+" × "+puzzle.rows+" · Niveau "+puzzle.niveau+" (provisoire) · "+puzzle.entrees.length+" définitions";
+$("#direction").addEventListener("click",rotate);
+$("#check").addEventListener("click",()=>{
+ checked=true;let wrong=0,good=0;
+ for(const [k,v] of Object.entries(values)){const [y,x]=k.split(",").map(Number);if(v===puzzle.grille[y-1][x-1])good++;else wrong++;}
+ paint();
+ if(good===goal)announce("Bravo ! Grille complète et correcte.","success");
+ else if(wrong)announce(wrong+" lettre"+(wrong>1?"s":"")+" à corriger · "+(goal-good-wrong)+" case(s) vide(s).","error");
+ else announce("Toutes les lettres saisies sont correctes. "+(goal-good)+" case(s) restante(s).","success");
+});
+$("#reset").addEventListener("click",()=>{if(!confirm("Effacer les lettres de cette grille ?"))return;values={};checked=false;reveal=false;current=null;active=null;save();announce("Grille recommencée.");paint();});
+$("#solutionButton").addEventListener("click",()=>{
+ if(!reveal&&!confirm("Afficher toute la solution ? Ta partie sera conservée."))return;
+ reveal=!reveal;checked=false;announce(reveal?"Solution affichée. Clique sur Reprendre pour retrouver ta partie.":"Partie restaurée.");paint();
+});
+$("#print").addEventListener("click",()=>window.print());
+paint();
+if(!storageOK)announce("La sauvegarde locale est indisponible dans ce navigateur.");
+</script></body></html>
